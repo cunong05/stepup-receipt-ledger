@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt to Ledger, powered by Step 5</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Georgia, 'Times New Roman', serif; background:#fdf6ec; color:#3b2f2f; }
+  header { padding:32px 20px 8px; text-align:center; }
+  h1 { font-size:30px; margin:0 0 8px; }
+  .sub { color:#7a5c48; font-size:16px; max-width:520px; margin:0 auto; }
+  .badge { display:inline-block; background:#f3e2c7; color:#8a5a2b; padding:4px 12px; border-radius:999px; font-size:13px; margin-top:12px; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  .card { background:#fffdf8; border:1px solid #ecd9bd; border-radius:16px; padding:16px; margin:14px 0; box-shadow:0 2px 8px rgba(138,90,43,.08); }
+  .card h2 { margin:0 0 4px; font-size:19px; }
+  .shop { color:#7a5c48; font-size:14px; margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  td, th { padding:6px 4px; text-align:left; border-bottom:1px dashed #ecd9bd; }
+  td.num, th.num { text-align:right; }
+  .flag { font-size:12px; padding:2px 8px; border-radius:999px; }
+  .ok { background:#e3f2e1; color:#2e6b30; }
+  .warn { background:#fde8c8; color:#8a5a00; }
+  .bad { background:#fbdcdc; color:#8a2020; }
+  .totals { margin-top:10px; font-size:15px; }
+  .btns { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  button { font:inherit; font-size:14px; padding:8px 16px; border-radius:999px; border:1px solid #d9b98a; background:#fff; cursor:pointer; }
+  button.primary { background:#b5651d; color:#fff; border-color:#b5651d; }
+  .summary { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { background:#fffdf8; border:1px solid #ecd9bd; border-radius:14px; padding:14px; text-align:center; }
+  .stat b { display:block; font-size:22px; }
+  .stat span { color:#7a5c48; font-size:13px; }
+  footer { text-align:center; color:#7a5c48; font-size:13px; padding:24px 16px 40px; }
+  .approved { opacity:.65; }
+</style>
+</head>
+<body>
+<header>
+  <h1>From a pile of receipts to a ledger you can trust</h1>
+  <p class="sub">Bu Sari runs a small warung. Every night she faces a stack of paper receipts and a calculator. Now she takes a photo, and Step 5 reads each line, checks the maths, and flags anything unsure for her to approve.</p>
+  <span class="badge">Demo data: 10 sample receipts. Live reading runs on Step 5.</span>
+</header>
+<main>
+  <section class="summary" id="summary"></section>
+  <div style="text-align:center;margin:16px 0">
+    <button class="primary" onclick="exportCSV()">Export CSV</button>
+  </div>
+  <section id="receipts"></section>
+</main>
+<footer>Built for the StepFun StepUp challenge. Step 5 powers the receipt reading and discrepancy check at runtime.</footer>
+<script src="data.js"></script>
+<script src="ledger.js"></script>
+<script>
+const fmt = (n) => "Rp " + n.toLocaleString("id-ID");
+const state = {};
+function render() {
+  const s = summarize(DEMO_RECEIPTS);
+  document.getElementById("summary").innerHTML = [
+    [fmt(s.sales), "Sales today"], [fmt(s.cost), "Costs today"],
+    [s.checked, "Lines checked"], [s.discrepancy, "Receipts with discrepancy"],
+    [s.needsReview, "Lines need review"], [fmt(s.profit), "Sales minus costs"],
+  ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+  document.getElementById("receipts").innerHTML = DEMO_RECEIPTS.map((r) => {
+    const c = checkReceipt(r);
+    const rows = c.rows.map((row) => `<tr>
+      <td>${row.name}</td><td class="num">${row.qty}</td>
+      <td class="num">${fmt(row.price)}</td><td class="num">${fmt(row.lineTotal)}</td>
+      <td>${row.status === "needs_review"
+        ? '<span class="flag warn">Needs check</span>'
+        : '<span class="flag ok">Checked</span>'}</td></tr>`).join("");
+    const verdict = c.discrepancy
+      ? `<span class="flag bad">Discrepancy: printed ${fmt(c.printedTotal)}, lines add up to ${fmt(c.computedTotal)}</span>`
+      : `<span class="flag ok">Total matches</span>`;
+    const done = state[r.id] === "approved";
+    return `<article class="card ${done ? "approved" : ""}">
+      <h2>${r.id} · ${r.kind === "cost" ? "Cost" : "Sale"}</h2>
+      <div class="shop">${r.shop}</div>
+      <table><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th><th>Status</th></tr>${rows}</table>
+      <div class="totals">${verdict}</div>
+      <div class="btns">
+        <button class="primary" onclick="approve('${r.id}')">${done ? "Approved" : "Looks right"}</button>
+        <button onclick="fix('${r.id}')">Fix a line</button>
+      </div></article>`;
+  }).join("");
+}
+function approve(id) { state[id] = "approved"; render(); }
+function fix(id) { alert("In the live app, tapping a line shows the receipt crop so you can correct qty or price. Demo data stays unchanged."); }
+function exportCSV() {
+  const blob = new Blob([toCSV(DEMO_RECEIPTS)], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "ledger.csv"; a.click();
+}
+render();
+</script>
+</body>
+</html>
