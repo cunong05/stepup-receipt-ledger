@@ -41,7 +41,7 @@
   <span class="badge">10 sample receipts · Step 5</span>
 </header>
 <main>
-  <section class="card"><h2>Scan receipts</h2><p class="shop">Upload receipt photos. Step 5 reads and checks them.</p><input type="file" accept="image/*" multiple onchange="previewPhotos(event)"><div id="photos"></div></section>
+  <section class="card"><h2>Scan receipts</h2><p class="shop">Upload receipt photos. Step 5 reads and checks them.</p><label class="primary" style="display:inline-block;padding:10px 20px;border-radius:999px;background:#b5651d;color:#fff;cursor:pointer">Upload photos<input type="file" accept="image/*" multiple onchange="previewPhotos(event)" style="display:none"></label><div id="photos"></div></section>
   <section class="summary" id="summary"></section>
   <div style="text-align:center;margin:16px 0">
     <button class="primary" onclick="exportCSV()">Export CSV</button>
