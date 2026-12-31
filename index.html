@@ -51,7 +51,7 @@
 <script src="data.js"></script>
 <script src="ledger.js"></script>
 <script>
-const fmt = (n) => "Rp " + n.toLocaleString("id-ID");
+const fmt = (n) => "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const state = {};
 function render() {
   const s = summarize(DEMO_RECEIPTS);

@@ -66,5 +66,5 @@ python3 server-example.py receipt.jpg
 
 - The public page shows demo data. Live photo reading needs the backend with a StepFun key, so it is not exposed in the browser.
 - Handwriting and very faded thermal prints lower confidence. Those lines land in Needs check instead of being silently guessed.
-- Currency is Indonesian rupiah in the demo. The logic is currency neutral.
+- Currency is USD in the demo. The logic is currency neutral.
 - No account system yet. The ledger lives in the session and leaves as CSV.

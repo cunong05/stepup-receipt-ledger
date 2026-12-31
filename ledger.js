@@ -1,8 +1,9 @@
 // Receipt to ledger core logic. Shared by the demo page and the tests.
-function lineTotal(item) { return item.qty * item.price; }
+const round2 = (n) => Math.round(n * 100) / 100;
+function lineTotal(item) { return round2(item.qty * item.price); }
 
 function checkReceipt(receipt) {
-  const computed = receipt.items.reduce((s, i) => s + lineTotal(i), 0);
+  const computed = round2(receipt.items.reduce((s, i) => s + lineTotal(i), 0));
   const rows = receipt.items.map((i) => ({
     ...i,
     lineTotal: lineTotal(i),
@@ -14,7 +15,7 @@ function checkReceipt(receipt) {
     computedTotal: computed,
     printedTotal: receipt.printedTotal,
     discrepancy,
-    difference: computed - receipt.printedTotal,
+    difference: round2(computed - receipt.printedTotal),
     needsReview: rows.filter((r) => r.status === "needs_review").length,
   };
 }
@@ -28,14 +29,14 @@ function summarize(receipts) {
     needsReview += c.needsReview;
     if (c.discrepancy) discrepancy += 1;
   }
-  return { sales, cost, checked, discrepancy, needsReview, profit: sales - cost };
+  return { sales: round2(sales), cost: round2(cost), checked, discrepancy, needsReview, profit: round2(sales - cost) };
 }
 
 function toCSV(receipts) {
-  const lines = ["receipt,item,qty,price,line_total,status"];
+  const lines = ["receipt,item,qty,price_usd,line_total_usd,status"];
   for (const r of receipts) {
     for (const row of checkReceipt(r).rows) {
-      lines.push([r.id, row.name, row.qty, row.price, row.lineTotal, row.status].join(","));
+      lines.push([r.id, row.name, row.qty, row.price.toFixed(2), row.lineTotal.toFixed(2), row.status].join(","));
     }
   }
   return lines.join("\n");
