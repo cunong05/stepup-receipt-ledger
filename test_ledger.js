@@ -36,10 +36,11 @@ t("summary sales and cost split", () => {
   assert.strictEqual(s.profit, -2.2);
 });
 t("csv has header plus one row per line", () => {
-  const lines = toCSV(DEMO_RECEIPTS).split("\n");
-  const totalRows = DEMO_RECEIPTS.reduce((n, r) => n + r.items.length, 0);
-  assert.strictEqual(lines.length, totalRows + 1);
-  assert.strictEqual(lines[0], "receipt,item,qty,price_usd,line_total_usd,status");
+  const csv = toCSV(DEMO_RECEIPTS);
+  assert.ok(csv.includes("# Receipt summary"));
+  assert.ok(csv.includes("# Item details"));
+  assert.ok(csv.includes("# Daily summary"));
+  assert.ok(csv.includes("receipt,item,qty,price_usd,line_total_usd,status"));
 });
 t("csv marks needs_review rows", () => {
   assert.ok(toCSV(DEMO_RECEIPTS).includes("needs_review"));

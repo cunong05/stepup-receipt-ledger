@@ -33,12 +33,12 @@ function summarize(receipts) {
 }
 
 function toCSV(receipts) {
-  const lines = ["receipt,item,qty,price_usd,line_total_usd,status"];
-  for (const r of receipts) {
-    for (const row of checkReceipt(r).rows) {
-      lines.push([r.id, row.name, row.qty, row.price.toFixed(2), row.lineTotal.toFixed(2), row.status].join(","));
-    }
-  }
+  const lines = ["# Receipt summary", "receipt,type,shop,printed_total_usd,computed_total_usd,discrepancy,needs_review"];
+  for (const r of receipts) { const c = checkReceipt(r); lines.push([r.id, r.kind === "cost" ? "purchase" : "sales", r.shop, c.printedTotal.toFixed(2), c.computedTotal.toFixed(2), c.discrepancy, c.needsReview].join(",")); }
+  lines.push("", "# Item details", "receipt,item,qty,price_usd,line_total_usd,status");
+  for (const r of receipts) for (const row of checkReceipt(r).rows) lines.push([r.id, row.name, row.qty, row.price.toFixed(2), row.lineTotal.toFixed(2), row.status].join(","));
+  const s = summarize(receipts);
+  lines.push("", "# Daily summary", "sales_usd,costs_usd,gross_profit_usd,receipts,discrepancy,needs_review", [s.sales.toFixed(2), s.cost.toFixed(2), s.profit.toFixed(2), receipts.length, s.discrepancy, s.needsReview].join(","));
   return lines.join("\n");
 }
 
