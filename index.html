@@ -38,10 +38,10 @@
 <header>
   <h1>From a pile of receipts to a ledger you can trust</h1>
   <p class="sub">Mama Rosa runs a small diner. Every night she faces a stack of paper receipts and a calculator. Now she takes a photo, and Step 5 reads each line, checks the maths, and flags anything unsure for her to approve.</p>
-  <span class="badge">Demo data: 10 sample receipts. Live reading runs on Step 5.</span>
+  <span class="badge">10 sample receipts · Step 5</span>
 </header>
 <main>
-  <section class="card"><h2>Scan receipts</h2><p class="shop">Batch upload photos. Each photo gets its own ID and stays linked to its ledger rows. Demo preview only, live reading runs on Step 5. Categories: Sales, Ingredients, Packaging, Utilities, Equipment, Other.</p><input type="file" accept="image/*" multiple onchange="previewPhotos(event)"><div id="photos"></div></section>
+  <section class="card"><h2>Scan receipts</h2><p class="shop">Upload receipt photos. Step 5 reads and checks them.</p><input type="file" accept="image/*" multiple onchange="previewPhotos(event)"><div id="photos"></div></section>
   <section class="summary" id="summary"></section>
   <div style="text-align:center;margin:16px 0">
     <button class="primary" onclick="exportCSV()">Export CSV</button>
@@ -58,8 +58,7 @@ let current="R01"; function pick(id){current=id;render()} function render() {
   const all=receipts(); const s = summarize(all);
   document.getElementById("summary").innerHTML = [
     [fmt(s.sales), "Sales today"], [fmt(s.cost), "Costs today"],
-    [s.checked, "Lines checked"], [s.discrepancy, "Receipts with discrepancy"],
-    [s.needsReview, "Lines need review"], [fmt(s.profit), "Gross profit"], [s.sales?Math.round(s.profit/s.sales*100)+"%":"0%", "Profit margin"], [all.length, "Receipts"], [fmt(s.sales/Math.max(1,all.filter(r=>r.kind!=="cost").length)), "Average sale"],
+    [fmt(s.profit), "Gross profit"], [s.discrepancy, "Discrepancy"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
   document.getElementById("tabs").innerHTML=all.map(r=>`<button class="${r.id===current?"primary":""}" onclick="pick('${r.id}')">${r.title}</button>`).join(""); document.getElementById("receipts").innerHTML = all.filter(r=>r.id===current).map((r) => {
     const c = checkReceipt(r);
