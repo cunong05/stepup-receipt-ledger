@@ -46,7 +46,7 @@
   <div style="text-align:center;margin:16px 0">
     <button class="primary" onclick="exportCSV()">Export CSV</button>
   </div>
-  <section id="receipts"></section>
+  <div id="tabs" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0"></div><section id="receipts"></section>
 </main>
 <footer>Built for the StepFun StepUp challenge. Step 5 powers the receipt reading and discrepancy check at runtime.</footer>
 <script src="data.js?v=3"></script>
@@ -54,14 +54,14 @@
 <script>
 const fmt = (n) => "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const state = JSON.parse(localStorage.getItem("ledgerState")||"{}"); const edits = JSON.parse(localStorage.getItem("ledgerEdits")||"{}"); function save(){localStorage.setItem("ledgerState",JSON.stringify(state));localStorage.setItem("ledgerEdits",JSON.stringify(edits))} function receipts(){return DEMO_RECEIPTS.map(r=>({...r,items:r.items.map((it,i)=>({...it,...(edits[r.id+":"+i]||{})}))}))}
-function render() {
+let current="R01"; function pick(id){current=id;render()} function render() {
   const all=receipts(); const s = summarize(all);
   document.getElementById("summary").innerHTML = [
     [fmt(s.sales), "Sales today"], [fmt(s.cost), "Costs today"],
     [s.checked, "Lines checked"], [s.discrepancy, "Receipts with discrepancy"],
     [s.needsReview, "Lines need review"], [fmt(s.profit), "Gross profit"], [s.sales?Math.round(s.profit/s.sales*100)+"%":"0%", "Profit margin"], [all.length, "Receipts"], [fmt(s.sales/Math.max(1,all.filter(r=>r.kind!=="cost").length)), "Average sale"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  document.getElementById("receipts").innerHTML = all.map((r) => {
+  document.getElementById("tabs").innerHTML=all.map(r=>`<button class="${r.id===current?"primary":""}" onclick="pick('${r.id}')">${r.id}</button>`).join(""); document.getElementById("receipts").innerHTML = all.filter(r=>r.id===current).map((r) => {
     const c = checkReceipt(r);
     const rows = c.rows.map((row,idx) => `<tr>
       <td>${row.name}</td><td class="num"><input style="width:44px" type="number" min="0" step="1" value="${row.qty}" onchange="editLine('${r.id}',${idx},'qty',this.value)"></td>
