@@ -1,6 +1,6 @@
 # Receipt to Ledger
 
-Demo video: [YouTube link coming before the deadline]
+Demo video: https://youtu.be/sMg-TBKFS0M
 
 Live demo: https://cunong05.github.io/stepup-receipt-ledger/
 
