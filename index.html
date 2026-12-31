@@ -61,7 +61,7 @@ let current="R01"; function pick(id){current=id;render()} function render() {
     [s.checked, "Lines checked"], [s.discrepancy, "Receipts with discrepancy"],
     [s.needsReview, "Lines need review"], [fmt(s.profit), "Gross profit"], [s.sales?Math.round(s.profit/s.sales*100)+"%":"0%", "Profit margin"], [all.length, "Receipts"], [fmt(s.sales/Math.max(1,all.filter(r=>r.kind!=="cost").length)), "Average sale"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  document.getElementById("tabs").innerHTML=all.map(r=>`<button class="${r.id===current?"primary":""}" onclick="pick('${r.id}')">${r.shop}</button>`).join(""); document.getElementById("receipts").innerHTML = all.filter(r=>r.id===current).map((r) => {
+  document.getElementById("tabs").innerHTML=all.map(r=>`<button class="${r.id===current?"primary":""}" onclick="pick('${r.id}')">${r.title}</button>`).join(""); document.getElementById("receipts").innerHTML = all.filter(r=>r.id===current).map((r) => {
     const c = checkReceipt(r);
     const rows = c.rows.map((row,idx) => `<tr>
       <td>${row.name}</td><td class="num"><input style="width:44px" type="number" min="0" step="1" value="${row.qty}" onchange="editLine('${r.id}',${idx},'qty',this.value)"></td>
@@ -72,7 +72,7 @@ let current="R01"; function pick(id){current=id;render()} function render() {
       : `<span class="flag ok">Total matches</span>`;
     const done = !!state[r.id];
     return `<article class="card ${done ? "approved" : ""}">
-      <h2>${r.shop} · ${r.kind === "cost" ? "Purchase receipt" : "Sales receipt"}</h2>
+      <h2>${r.title} · ${r.kind === "cost" ? "Purchase receipt" : "Sales receipt"}</h2>
       <div class="shop">${r.shop} · ${r.date}</div>
       <table><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th><th>Confidence</th></tr>${rows}</table>
       <div class="totals">${verdict}</div>
