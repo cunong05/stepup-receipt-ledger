@@ -5,15 +5,15 @@ const { DEMO_RECEIPTS } = require("./data.js");
 let passed = 0;
 function t(name, fn) { fn(); passed++; console.log("ok -", name); }
 
-t("discrepancy detected: Rice bowl 2x$5.00 + Tea $3.00 vs printed $12.00", () => {
+t("discrepancy detected: Rice bowl 2x$0.50 + Tea $0.30 vs printed $1.20", () => {
   const c = checkReceipt(DEMO_RECEIPTS[0]);
-  assert.strictEqual(c.computedTotal, 13);
+  assert.strictEqual(c.computedTotal, 1.3);
   assert.strictEqual(c.discrepancy, true);
-  assert.strictEqual(c.difference, 1);
+  assert.strictEqual(c.difference, 0.1);
 });
 t("matching total has no discrepancy", () => {
   const c = checkReceipt(DEMO_RECEIPTS[1]);
-  assert.strictEqual(c.computedTotal, 25);
+  assert.strictEqual(c.computedTotal, 2.5);
   assert.strictEqual(c.discrepancy, false);
 });
 t("low confidence line is needs_review", () => {
@@ -31,9 +31,9 @@ t("summary counts discrepancy receipts", () => {
 });
 t("summary sales and cost split", () => {
   const s = summarize(DEMO_RECEIPTS);
-  assert.strictEqual(s.sales, 154);
-  assert.strictEqual(s.cost, 176);
-  assert.strictEqual(s.profit, -22);
+  assert.strictEqual(s.sales, 15.4);
+  assert.strictEqual(s.cost, 17.6);
+  assert.strictEqual(s.profit, -2.2);
 });
 t("csv has header plus one row per line", () => {
   const lines = toCSV(DEMO_RECEIPTS).split("\n");
