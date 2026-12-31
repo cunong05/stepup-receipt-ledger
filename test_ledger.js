@@ -40,7 +40,7 @@ t("csv has header plus one row per line", () => {
   assert.ok(csv.includes("# Receipt summary"));
   assert.ok(csv.includes("# Item details"));
   assert.ok(csv.includes("# Daily summary"));
-  assert.ok(csv.includes("receipt,item,qty,price_usd,line_total_usd,status"));
+  assert.ok(csv.includes("receipt,date,kind,item,qty,price_usd,line_total_usd,printed_total_usd,discrepancy,status"));
 });
 t("csv marks needs_review rows", () => {
   assert.ok(toCSV(DEMO_RECEIPTS).includes("needs_review"));

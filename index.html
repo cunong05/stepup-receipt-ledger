@@ -53,42 +53,43 @@
 <script src="ledger.js?v=3"></script>
 <script>
 const fmt = (n) => "$" + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
-const state = {};
+const state = JSON.parse(localStorage.getItem("ledgerState")||"{}"); const edits = JSON.parse(localStorage.getItem("ledgerEdits")||"{}"); function save(){localStorage.setItem("ledgerState",JSON.stringify(state));localStorage.setItem("ledgerEdits",JSON.stringify(edits))} function receipts(){return DEMO_RECEIPTS.map(r=>({...r,items:r.items.map((it,i)=>({...it,...(edits[r.id+":"+i]||{})}))}))}
 function render() {
-  const s = summarize(DEMO_RECEIPTS);
+  const all=receipts(); const s = summarize(all);
   document.getElementById("summary").innerHTML = [
     [fmt(s.sales), "Sales today"], [fmt(s.cost), "Costs today"],
     [s.checked, "Lines checked"], [s.discrepancy, "Receipts with discrepancy"],
-    [s.needsReview, "Lines need review"], [fmt(s.profit), "Gross profit"], [DEMO_RECEIPTS.length, "Receipts"], [fmt(s.sales/Math.max(1,DEMO_RECEIPTS.filter(r=>r.kind!=="cost").length)), "Average sale"],
+    [s.needsReview, "Lines need review"], [fmt(s.profit), "Gross profit"], [all.length, "Receipts"], [fmt(s.sales/Math.max(1,all.filter(r=>r.kind!=="cost").length)), "Average sale"],
   ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-  document.getElementById("receipts").innerHTML = DEMO_RECEIPTS.map((r) => {
+  document.getElementById("receipts").innerHTML = all.map((r) => {
     const c = checkReceipt(r);
-    const rows = c.rows.map((row) => `<tr>
-      <td>${row.name}</td><td class="num">${row.qty}</td>
-      <td class="num">${fmt(row.price)}</td><td class="num">${fmt(row.lineTotal)}</td>
+    const rows = c.rows.map((row,idx) => `<tr>
+      <td>${row.name}</td><td class="num"><input style="width:44px" type="number" min="0" step="1" value="${row.qty}" onchange="editLine('${r.id}',${idx},'qty',this.value)"></td>
+      <td class="num"><input style="width:64px" type="number" min="0" step="0.01" value="${row.price.toFixed(2)}" onchange="editLine('${r.id}',${idx},'price',this.value)"></td><td class="num">${fmt(row.lineTotal)}</td>
       <td>${row.status === "needs_review"
         ? '<span class="flag warn">Needs check</span>'
         : '<span class="flag ok">Checked</span>'}</td></tr>`).join("");
     const verdict = c.discrepancy
       ? `<span class="flag bad">Discrepancy: printed ${fmt(c.printedTotal)}, lines add up to ${fmt(c.computedTotal)}</span>`
       : `<span class="flag ok">Total matches</span>`;
-    const done = state[r.id] === "approved";
+    const done = !!state[r.id];
     return `<article class="card ${done ? "approved" : ""}">
       <h2>${r.id} · ${r.kind === "cost" ? "Purchase receipt" : "Sales receipt"}</h2>
-      <div class="shop">${r.shop}</div>
+      <div class="shop">${r.shop} · ${r.date}</div>
       <table><tr><th>Item</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th><th>Status</th></tr>${rows}</table>
       <div class="totals">${verdict}</div>
       <div class="btns">
-        <button class="primary" onclick="approve('${r.id}')">${done ? "Approved" : "Looks right"}</button>
-        <button onclick="fix('${r.id}')">Fix a line</button>
+        <button class="primary" onclick="approve('${r.id}','printed')">Use printed total</button>
+        <button onclick="approve('${r.id}','computed')">Use computed total</button>
+        <span class="shop">${done ? "Approved: "+state[r.id] : "Pending review"}</span>
       </div></article>`;
   }).join("");
 }
 function previewPhotos(e){const seen=new Set();document.getElementById("photos").innerHTML=[...e.target.files].map((f,i)=>{const dup=seen.has(f.name+f.size);seen.add(f.name+f.size);return `<div class="shop">P${i+1} ${f.name} ${dup?'<span class="flag bad">Possible duplicate</span>':'<span class="flag warn">Pending review</span>'}<br><img src="${URL.createObjectURL(f)}" style="max-width:100%;border-radius:12px;margin-top:6px"></div>`}).join("")}
-function approve(id) { state[id] = "approved"; render(); }
-function fix(id) { alert("In the live app, tapping a line shows the receipt crop so you can correct qty or price. Demo data stays unchanged."); }
+function approve(id,choice) { state[id]=choice; save(); render(); } function editLine(id,idx,field,value){const k=id+":"+idx; edits[k]={...(edits[k]||{}),[field]:Number(value)}; save(); render();}
+
 function exportCSV() {
-  const blob = new Blob([toCSV(DEMO_RECEIPTS)], { type: "text/csv" });
+  const blob = new Blob([toCSV(receipts())], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "ledger.csv"; a.click();
 }
